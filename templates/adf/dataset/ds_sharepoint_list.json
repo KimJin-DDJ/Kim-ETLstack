@@ -1,0 +1,13 @@
+{
+  "name": "ds_sharepoint_list",
+  "properties": {
+    "description": "One SharePoint list, chosen by parameter.",
+    "linkedServiceName": { "referenceName": "ls_sharepoint_list", "type": "LinkedServiceReference" },
+    "parameters": { "list_name": { "type": "string" } },
+    "type": "SharePointOnlineListResource",
+    "schema": [],
+    "typeProperties": {
+      "listName": { "value": "@dataset().list_name", "type": "Expression" }
+    }
+  }
+}

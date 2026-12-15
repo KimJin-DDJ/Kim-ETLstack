@@ -1,0 +1,12 @@
+{
+  "name": "ls_graph_http",
+  "properties": {
+    "description": "Microsoft Graph endpoint used to download SharePoint/OneDrive files. Anonymous at the linked-service level; the pipeline adds a short-lived bearer token header (see pl_template_sharepoint_file).",
+    "type": "HttpServer",
+    "typeProperties": {
+      "url": "https://graph.microsoft.com/v1.0/",
+      "enableServerCertificateValidation": true,
+      "authenticationType": "Anonymous"
+    }
+  }
+}

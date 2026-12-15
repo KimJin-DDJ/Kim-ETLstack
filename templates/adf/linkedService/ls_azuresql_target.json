@@ -1,0 +1,14 @@
+{
+  "name": "ls_azuresql_target",
+  "properties": {
+    "description": "Target serving database (Azure SQL Database). Auth: the factory's system-assigned managed identity, created as a contained database user with only the roles it needs. For Managed Instance, change type to AzureSqlMI and server to the MI host.",
+    "type": "AzureSqlDatabase",
+    "typeProperties": {
+      "server": "<server-name>.database.windows.net",
+      "database": "<database-name>",
+      "encrypt": "mandatory",
+      "trustServerCertificate": false,
+      "authenticationType": "SystemAssignedManagedIdentity"
+    }
+  }
+}

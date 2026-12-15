@@ -1,0 +1,35 @@
+{
+  "name": "pl_main",
+  "properties": {
+    "description": "Parent pipeline: orchestration only. Reference data first, then each domain child. Each child can also be run alone. The window is passed in; the trigger decides it, not a constant buried in a child.",
+    "parameters": {
+      "window_start_utc": { "type": "string", "defaultValue": "2026-01-01T00:00:00" },
+      "window_end_utc": { "type": "string", "defaultValue": "2026-02-01T00:00:00" }
+    },
+    "activities": [
+      {
+        "name": "Run_reference_sharepoint",
+        "type": "ExecutePipeline",
+        "dependsOn": [],
+        "typeProperties": {
+          "pipeline": { "referenceName": "pl_template_sharepoint_file", "type": "PipelineReference" },
+          "waitOnCompletion": true
+        }
+      },
+      {
+        "name": "Run_domain_helpdesk",
+        "type": "ExecutePipeline",
+        "dependsOn": [ { "activity": "Run_reference_sharepoint", "dependencyConditions": [ "Succeeded" ] } ],
+        "typeProperties": {
+          "pipeline": { "referenceName": "pl_template_domain_load", "type": "PipelineReference" },
+          "waitOnCompletion": true,
+          "parameters": {
+            "window_start_utc": { "value": "@pipeline().parameters.window_start_utc", "type": "Expression" },
+            "window_end_utc": { "value": "@pipeline().parameters.window_end_utc", "type": "Expression" }
+          }
+        }
+      }
+    ],
+    "annotations": [ "Kim-ETLstack-template" ]
+  }
+}

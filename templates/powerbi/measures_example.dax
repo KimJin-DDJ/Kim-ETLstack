@@ -1,0 +1,28 @@
+// Kim-ETLstack | measure examples (demo: helpdesk tickets)
+// Each measure lives on the base table whose grain fits (fact_ticket: one row per ticket).
+// Each formula shows its source columns and filters, so a reviewer never chases aliases.
+
+Tickets Created =
+COUNTROWS ( 'fact_ticket' )
+
+Tickets Resolved =
+CALCULATE (
+    COUNTROWS ( 'fact_ticket' ),
+    'fact_ticket'[is_resolved] = TRUE ()          // rule set upstream: status = "Resolved" AND resolved_at_utc present
+)
+
+Resolution Rate =
+DIVIDE ( [Tickets Resolved], [Tickets Created] )   // components above are meaningful, not cosmetic aliases
+
+Median Resolution Hours =
+CALCULATE (
+    MEDIAN ( 'fact_ticket'[resolution_hours] ),
+    'fact_ticket'[is_resolved] = TRUE (),
+    NOT ISBLANK ( 'fact_ticket'[resolution_hours] )
+)
+
+// Negative example (do not do this):
+// Resolved_fix := [Resolved_v2]
+// Resolved_v2  := [Is_Resolved_Helper]
+// Is_Resolved_Helper := CALCULATE(COUNTROWS('fact_ticket'), 'fact_ticket'[status] = "Resolved")
+// The rule is three hops away, and it disagrees with the upstream is_resolved flag.

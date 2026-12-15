@@ -1,0 +1,21 @@
+{
+  "name": "ds_sharepoint_excel",
+  "properties": {
+    "description": "An Excel sheet in a SharePoint document library, downloaded through Microsoft Graph. relative_url example: sites/<site-id>/drive/root:/<folder>/<file>.xlsx:/content",
+    "linkedServiceName": { "referenceName": "ls_graph_http", "type": "LinkedServiceReference" },
+    "parameters": {
+      "relative_url": { "type": "string" },
+      "sheet_name": { "type": "string", "defaultValue": "Sheet1" }
+    },
+    "type": "Excel",
+    "schema": [],
+    "typeProperties": {
+      "location": {
+        "type": "HttpServerLocation",
+        "relativeUrl": { "value": "@dataset().relative_url", "type": "Expression" }
+      },
+      "sheetName": { "value": "@dataset().sheet_name", "type": "Expression" },
+      "firstRowAsHeader": true
+    }
+  }
+}

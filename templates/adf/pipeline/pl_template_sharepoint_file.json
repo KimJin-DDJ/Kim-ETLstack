@@ -1,0 +1,87 @@
+{
+  "name": "pl_template_sharepoint_file",
+  "properties": {
+    "description": "Child pipeline that lands an Excel file from SharePoint (via Microsoft Graph) into stg, then runs the clean and model steps. Token handling: the factory's managed identity reads the app secret from Key Vault; the token request and its output are marked secure so they never appear in run logs.",
+    "parameters": {
+      "tenant_id": { "type": "string", "defaultValue": "<tenant-id>" },
+      "app_client_id": { "type": "string", "defaultValue": "<app-client-id>" },
+      "key_vault_secret_url": { "type": "string", "defaultValue": "https://<key-vault-name>.vault.azure.net/secrets/<secret-name>?api-version=7.4" },
+      "file_relative_url": { "type": "string", "defaultValue": "sites/<site-id>/drive/root:/<folder>/category_mapping.xlsx:/content" },
+      "sheet_name": { "type": "string", "defaultValue": "mapping" }
+    },
+    "activities": [
+      {
+        "name": "Get_App_Secret",
+        "type": "WebActivity",
+        "dependsOn": [],
+        "policy": { "timeout": "0.00:05:00", "retry": 0, "secureInput": true, "secureOutput": true },
+        "typeProperties": {
+          "method": "GET",
+          "url": { "value": "@pipeline().parameters.key_vault_secret_url", "type": "Expression" },
+          "authentication": { "type": "MSI", "resource": "https://vault.azure.net" }
+        }
+      },
+      {
+        "name": "Get_Graph_Token",
+        "type": "WebActivity",
+        "dependsOn": [ { "activity": "Get_App_Secret", "dependencyConditions": [ "Succeeded" ] } ],
+        "policy": { "timeout": "0.00:05:00", "retry": 0, "secureInput": true, "secureOutput": true },
+        "typeProperties": {
+          "method": "POST",
+          "url": { "value": "@concat('https://login.microsoftonline.com/', pipeline().parameters.tenant_id, '/oauth2/v2.0/token')", "type": "Expression" },
+          "headers": { "Content-Type": "application/x-www-form-urlencoded" },
+          "body": { "value": "@concat('grant_type=client_credentials&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&client_id=', pipeline().parameters.app_client_id, '&client_secret=', encodeUriComponent(activity('Get_App_Secret').output.value))", "type": "Expression" }
+        }
+      },
+      {
+        "name": "S1_Land_category_mapping",
+        "description": "Full reload of a small reference file: truncate then insert.",
+        "type": "Copy",
+        "dependsOn": [ { "activity": "Get_Graph_Token", "dependencyConditions": [ "Succeeded" ] } ],
+        "policy": { "timeout": "0.00:30:00", "retry": 0, "secureInput": true, "secureOutput": false },
+        "typeProperties": {
+          "source": {
+            "type": "ExcelSource",
+            "storeSettings": {
+              "type": "HttpReadSettings",
+              "requestMethod": "GET",
+              "additionalHeaders": { "value": "@concat('Authorization: Bearer ', activity('Get_Graph_Token').output.access_token)", "type": "Expression" }
+            }
+          },
+          "sink": {
+            "type": "AzureSqlSink",
+            "preCopyScript": "TRUNCATE TABLE stg.sharepoint_category_mapping",
+            "writeBehavior": "insert",
+            "tableOption": "none"
+          }
+        },
+        "inputs": [
+          {
+            "referenceName": "ds_sharepoint_excel",
+            "type": "DatasetReference",
+            "parameters": {
+              "relative_url": { "value": "@pipeline().parameters.file_relative_url", "type": "Expression" },
+              "sheet_name": { "value": "@pipeline().parameters.sheet_name", "type": "Expression" }
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "ds_target_table",
+            "type": "DatasetReference",
+            "parameters": { "schema_name": "stg", "table_name": "sharepoint_category_mapping" }
+          }
+        ]
+      },
+      {
+        "name": "S3_Model_dim_category",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [ { "activity": "S1_Land_category_mapping", "dependencyConditions": [ "Succeeded" ] } ],
+        "policy": { "timeout": "0.00:30:00", "retry": 0 },
+        "linkedServiceName": { "referenceName": "ls_azuresql_target", "type": "LinkedServiceReference" },
+        "typeProperties": { "storedProcedureName": "core.usp_load_dim_category" }
+      }
+    ],
+    "annotations": [ "Kim-ETLstack-template" ]
+  }
+}

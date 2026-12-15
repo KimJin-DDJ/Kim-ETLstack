@@ -1,0 +1,17 @@
+{
+  "name": "ds_target_table",
+  "properties": {
+    "description": "Any table in the target database, chosen by parameters. Used as the Stage 1 sink.",
+    "linkedServiceName": { "referenceName": "ls_azuresql_target", "type": "LinkedServiceReference" },
+    "parameters": {
+      "schema_name": { "type": "string", "defaultValue": "stg" },
+      "table_name": { "type": "string" }
+    },
+    "type": "AzureSqlTable",
+    "schema": [],
+    "typeProperties": {
+      "schema": { "value": "@dataset().schema_name", "type": "Expression" },
+      "table": { "value": "@dataset().table_name", "type": "Expression" }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+## Kim-ETLstack
+
+This project uses Kim-ETLstack (kit root: `~/.claude/skills/Kim-ETLstack`). In every session:
+
+- Read `PROJECT_PROFILE.md` and `TASK.md` before acting. Project facts you have not verified are `UNKNOWN`.
+- No production action without my explicit go in this chat, given for that exact action: database writes, ADF Save/Debug/Merge/Publish, trigger changes, Power BI refresh or publish, and Git push are separate approvals. Answering a design question is not approval.
+- Never ask for, print or store passwords, keys, tokens or connection strings. Connections use Key Vault or managed identity.
+- Query output you see must not contain names, full IDs, emails or phone numbers. Use aggregates, or the `#` + first 10 hex characters of SHA-256 display token.
+- Every query that returns data gets an ID and a record in `records/queries/`.
+- Reuse an existing fact or dimension before creating one; one writer per table.
+- Power BI base tables are named exactly like their serving views; measures expose their source columns and filters.
+- Label claims: [verified: source], [static reasoning] or [unverified]. An unverified claim becomes a check, never a reason.
+- When a problem is reported, write the root-cause line first (`Root cause: <X>, because <Y>; belongs to <plan> at <phase>`), then decide: finish a half-done plan, or fix a gap in the plan. A surface fix only when the real fix is blocked, labelled temporary with its undo steps. See `standards/ROOT_CAUSE_FIRST.md`.

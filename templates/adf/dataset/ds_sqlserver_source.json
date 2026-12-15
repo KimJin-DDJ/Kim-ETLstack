@@ -1,0 +1,10 @@
+{
+  "name": "ds_sqlserver_source",
+  "properties": {
+    "description": "Source SQL Server. The Copy activity supplies the query, so no table is fixed here.",
+    "linkedServiceName": { "referenceName": "ls_sqlserver_source", "type": "LinkedServiceReference" },
+    "type": "SqlServerTable",
+    "schema": [],
+    "typeProperties": {}
+  }
+}

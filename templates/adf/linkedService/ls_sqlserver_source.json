@@ -1,0 +1,21 @@
+{
+  "name": "ls_sqlserver_source",
+  "properties": {
+    "description": "Source SQL Server inside a private network. Needs a self-hosted integration runtime. Use a read-only login; its password lives in Key Vault.",
+    "type": "SqlServer",
+    "typeProperties": {
+      "server": "<source-host>",
+      "database": "<source-database>",
+      "encrypt": "mandatory",
+      "trustServerCertificate": false,
+      "authenticationType": "SQL",
+      "userName": "<read-only-login>",
+      "password": {
+        "type": "AzureKeyVaultSecret",
+        "store": { "referenceName": "ls_keyvault", "type": "LinkedServiceReference" },
+        "secretName": "<secret-name-for-source-password>"
+      }
+    },
+    "connectVia": { "referenceName": "<self-hosted-ir-name>", "type": "IntegrationRuntimeReference" }
+  }
+}

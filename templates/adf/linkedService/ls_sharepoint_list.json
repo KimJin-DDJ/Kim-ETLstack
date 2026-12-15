@@ -1,0 +1,18 @@
+{
+  "name": "ls_sharepoint_list",
+  "properties": {
+    "description": "SharePoint Online list source through an Entra app registration (service principal) with site-scoped access. Check Microsoft's current SharePoint Online List connector docs for the supported credential type in your tenant; certificate credentials are preferred. The certificate lives in Key Vault. This template assumes a certificate without a password; if yours has one, add servicePrincipalEmbeddedCertPassword as a second Key Vault secret reference.",
+    "type": "SharePointOnlineList",
+    "typeProperties": {
+      "siteUrl": "https://<tenant>.sharepoint.com/sites/<site>",
+      "tenantId": "<tenant-id>",
+      "servicePrincipalId": "<app-client-id>",
+      "servicePrincipalCredentialType": "ServicePrincipalCert",
+      "servicePrincipalEmbeddedCert": {
+        "type": "AzureKeyVaultSecret",
+        "store": { "referenceName": "ls_keyvault", "type": "LinkedServiceReference" },
+        "secretName": "<secret-name-for-app-certificate>"
+      }
+    }
+  }
+}

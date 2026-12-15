@@ -1,0 +1,10 @@
+{
+  "name": "ds_mysql_source",
+  "properties": {
+    "description": "Source MySQL. The Copy activity supplies the query.",
+    "linkedServiceName": { "referenceName": "ls_mysql_source", "type": "LinkedServiceReference" },
+    "type": "MySqlTable",
+    "schema": [],
+    "typeProperties": {}
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "name": "pl_template_domain_load",
+  "properties": {
+    "description": "Child pipeline for one source domain: Stage 1 land -> Stage 2 clean -> Stage 3 model -> Stage 4 validate. Demo domain: helpdesk tickets. Replace the object names and SQL with your own; keep the window parameters and stage order.",
+    "parameters": {
+      "window_start_utc": { "type": "string", "defaultValue": "2026-01-01T00:00:00" },
+      "window_end_utc": { "type": "string", "defaultValue": "2026-02-01T00:00:00" }
+    },
+    "activities": [
+      {
+        "name": "S1_Land_tickets",
+        "description": "Copy source rows changed in [window_start_utc, window_end_utc) into stg.helpdesk_tickets. The pre-copy script deletes the same window using the same field and bounds, so a re-run gives the same result.",
+        "type": "Copy",
+        "dependsOn": [],
+        "policy": { "timeout": "0.02:00:00", "retry": 0, "secureInput": false, "secureOutput": false },
+        "typeProperties": {
+          "source": {
+            "type": "SqlServerSource",
+            "sqlReaderQuery": {
+              "value": "SELECT ticket_id, requester_id, category_code, priority, status, created_at_utc, resolved_at_utc, updated_at_utc, '@{pipeline().RunId}' AS _load_id, SYSUTCDATETIME() AS _loaded_at_utc FROM dbo.tickets WHERE updated_at_utc >= '@{pipeline().parameters.window_start_utc}' AND updated_at_utc < '@{pipeline().parameters.window_end_utc}'",
+              "type": "Expression"
+            },
+            "queryTimeout": "00:30:00"
+          },
+          "sink": {
+            "type": "AzureSqlSink",
+            "preCopyScript": {
+              "value": "DELETE FROM stg.helpdesk_tickets WHERE updated_at_utc >= '@{pipeline().parameters.window_start_utc}' AND updated_at_utc < '@{pipeline().parameters.window_end_utc}'",
+              "type": "Expression"
+            },
+            "writeBehavior": "insert",
+            "tableOption": "none"
+          },
+          "enableStaging": false
+        },
+        "inputs": [ { "referenceName": "ds_sqlserver_source", "type": "DatasetReference" } ],
+        "outputs": [
+          {
+            "referenceName": "ds_target_table",
+            "type": "DatasetReference",
+            "parameters": { "schema_name": "stg", "table_name": "helpdesk_tickets" }
+          }
+        ]
+      },
+      {
+        "name": "S2_Clean_tickets",
+        "description": "Types, blank to NULL, one row per ticket_id (latest updated_at_utc wins) into stg.tickets_clean.",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [ { "activity": "S1_Land_tickets", "dependencyConditions": [ "Succeeded" ] } ],
+        "policy": { "timeout": "0.01:00:00", "retry": 0 },
+        "linkedServiceName": { "referenceName": "ls_azuresql_target", "type": "LinkedServiceReference" },
+        "typeProperties": {
+          "storedProcedureName": "stg.usp_clean_tickets",
+          "storedProcedureParameters": {
+            "window_start_utc": { "value": { "value": "@pipeline().parameters.window_start_utc", "type": "Expression" }, "type": "DateTime" },
+            "window_end_utc": { "value": { "value": "@pipeline().parameters.window_end_utc", "type": "Expression" }, "type": "DateTime" }
+          }
+        }
+      },
+      {
+        "name": "S3_Model_core",
+        "description": "Calls core.usp_load_fact_ticket, the single writer of core.fact_ticket (one row per ticket). core.dim_category is loaded earlier by pl_template_sharepoint_file (core.usp_load_dim_category), which pl_main runs first.",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [ { "activity": "S2_Clean_tickets", "dependencyConditions": [ "Succeeded" ] } ],
+        "policy": { "timeout": "0.01:00:00", "retry": 0 },
+        "linkedServiceName": { "referenceName": "ls_azuresql_target", "type": "LinkedServiceReference" },
+        "typeProperties": {
+          "storedProcedureName": "core.usp_load_fact_ticket"
+        }
+      },
+      {
+        "name": "S4_Validate_grain",
+        "description": "Fails the run if core.fact_ticket has duplicate ticket_id or NULL keys. Serve views need no load.",
+        "type": "Script",
+        "dependsOn": [ { "activity": "S3_Model_core", "dependencyConditions": [ "Succeeded" ] } ],
+        "policy": { "timeout": "0.00:30:00", "retry": 0 },
+        "linkedServiceName": { "referenceName": "ls_azuresql_target", "type": "LinkedServiceReference" },
+        "typeProperties": {
+          "scripts": [
+            {
+              "type": "NonQuery",
+              "text": "EXEC core.usp_assert_fact_ticket_grain;"
+            }
+          ],
+          "scriptBlockExecutionTimeout": "00:30:00"
+        }
+      }
+    ],
+    "annotations": [ "Kim-ETLstack-template" ]
+  }
+}
