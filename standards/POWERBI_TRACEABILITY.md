@@ -37,7 +37,7 @@ Resolved Tickets =
 CALCULATE (
     COUNTROWS ( 'fact_ticket' ),
     'fact_ticket'[status] = "Resolved",
-    NOT ISBLANK ( 'fact_ticket'[resolved_at] )
+    NOT ISBLANK ( 'fact_ticket'[resolved_at_utc] )
 )
 ```
 

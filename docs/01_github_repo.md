@@ -19,6 +19,7 @@ One repository holds the whole project. ADF writes its JSON into `adf/` by itsel
 │   ├── changes/              change packages
 │   ├── releases/             release and acceptance records
 │   └── discrepancies.md      UI or behaviour that differed from the docs
+├── adf_snapshots/            live factory exports, one folder per date (ignored by Git)
 ├── knowledge/                sourced notes: source quirks, definitions
 └── handover/                 built by /etl-handover
 ```
@@ -28,7 +29,7 @@ One repository holds the whole project. ADF writes its JSON into `adf/` by itsel
 1. On GitHub: **New repository** → private → add a README → create.
 2. Clone it: `git clone <url>` and open the folder in VS Code.
 3. Create the folders above (empty folders need a `.gitkeep` file).
-4. Add a `.gitignore` that excludes `*.pbix` caches (`.pbi/cache.abf`, `.pbi/localSettings.json`), `.env*`, `*.pfx`, `*.pem`, local exports and query outputs that might hold data.
+4. Copy [`templates/project/gitignore.txt`](../templates/project/gitignore.txt) to the project root as `.gitignore`, before the first commit. It keeps secrets, live factory exports, Power BI caches and local data out of Git.
 5. Protect `main`: **Settings → Branches → Add rule** → require a pull request before merging.
 6. Run `/etl-start` in the folder to create the profile, task and decision files.
 

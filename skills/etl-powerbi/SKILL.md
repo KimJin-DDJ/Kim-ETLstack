@@ -31,7 +31,7 @@ For each serving view the report uses, add one loaded, visible table named exact
 
 - Traceability: for every table, column and measure in scope, you can name its serving view and columns without opening Transform Data.
 - Static: TMDL/JSON parse, references resolve, no BOM, the diff touches only the objects in scope.
-- Regression plan: list slices (terms, categories, a few filter combinations) to compare before and after, not only the grand total.
+- Regression plan: list slices (periods, categories, a few filter combinations) to compare before and after, not only the grand total.
 
 Report the level reached: STATIC_SOURCE, DESKTOP_PRESENTATION, ENGINE_OR_REFRESH or BUSINESS_ACCEPTANCE. Static work never counts as a correct number.
 

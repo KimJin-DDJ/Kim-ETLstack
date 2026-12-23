@@ -32,6 +32,7 @@ Create these from `{{KIT_ROOT}}/templates/project/`:
 - `PROJECT_PROFILE.md`: the interview answers. Anything not confirmed stays `UNKNOWN`.
 - `TASK.md`: a checklist of the build phases, matching docs 01–07 in the kit.
 - `DECISIONS.md`: a decision log; record the target database choice and the grain as the first entries.
+- `.gitignore`: copy `gitignore.txt`. If the project already has one, show the missing lines and add them only if the user agrees.
 - The folder layout from `{{KIT_ROOT}}/docs/01_github_repo.md`.
 
 Append `{{KIT_ROOT}}/CLAUDE.md.snippet` to the project's `CLAUDE.md` or `AGENTS.md` only if the user agrees.

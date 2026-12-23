@@ -1,5 +1,31 @@
 # Architecture
 
+## The whole picture
+
+Data, on every run:
+
+```
+┌──────────────┐    ┌───────────────── Azure Data Factory runs the stages ─────────────────┐    ┌──────────────┐
+│ SOURCES      │    │ 1 LAND          2 CLEAN          3 MODEL            4 SERVE          │    │ POWER BI     │
+│ SharePoint   │───▶│ copy as-is ───▶ fix types,  ───▶ shared facts  ───▶ thin views       │───▶│ base tables  │
+│ SQL / MySQL  │    │                 dedupe           and dimensions     for reports      │    │ + measures   │
+│ files / API  │    │ stg.*           stg.*_clean      core.*             serve.*          │    │              │
+└──────────────┘    └──────────────── all four live in the target SQL database ────────────┘    └──────────────┘
+```
+
+Definitions, on every change:
+
+```
+GIT feature branch ──▶ pull request ──▶ main ──┬── adf/      ──▶ Publish ─────────────▶ live factory
+                                               ├── sql/      ──▶ approved script ─────▶ target database
+                                               └── powerbi/  ──▶ approved publish ────▶ report
+records/ ◀── release record, query results, snapshot of the live factory ◀── after each release
+```
+
+- **Data** moves left to right: source, four stages, report.
+- **Definitions** move from Git to the live systems, one approved step at a time.
+- **Evidence** comes back into `records/`: query results, run IDs, and a snapshot after each release ([STUDIO_AND_RELEASE §8](standards/STUDIO_AND_RELEASE.md#8-snapshot-after-release)).
+
 ## Layers and who owns what
 
 | Layer | Lives in | Holds | Must not hold |

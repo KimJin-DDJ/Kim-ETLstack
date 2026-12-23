@@ -13,13 +13,14 @@ Run `git status` and `git diff --stat`. List the work done this session: files c
 
 - `TASK.md`: tick finished items; for each open item write the next concrete step and what it waits on.
 - `DECISIONS.md`: one entry per decision: date, decision, who decided, evidence link.
+- Snapshot: if something was published and `{{KIT_ROOT}}/standards/STUDIO_AND_RELEASE.md` §8 is not finished, keep it open in `TASK.md`.
 - Open items: add new questions; close answered ones with a link to the answer.
 - `knowledge/`: if you learned something reusable (a source quirk, a definition, a UI label that differs from the docs), add it to the matching note with its source.
 - Standards: if a lesson applies to every project, propose the change to the kit's standard (`{{KIT_ROOT}}/standards/`) as a separate note; do not edit the standard silently.
 
 ## Step 3: Privacy and secrets check
 
-Grep changed files for emails, long digit strings, `password`, `Password=`, `AccountKey`, `SharedAccessSignature`. Remove any hit before anything is committed.
+Grep changed files for emails, long digit strings, `password`, `Password=`, `AccountKey`, `SharedAccessSignature`, `encryptedCredential`. Remove any hit before anything is committed.
 
 ## Step 4: Git
 

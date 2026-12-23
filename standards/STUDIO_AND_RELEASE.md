@@ -38,3 +38,34 @@ Start at the failed activity. Capture status, duration, safe row counts and a sc
 ## 7. Release record
 
 `records/releases/<date>_<change>.md`: each gate, approver, time, result, run ID, and the acceptance level reached (see [ARCHITECTURE.md](../ARCHITECTURE.md), "Evidence levels").
+
+## 8. Snapshot after release
+
+This section is the only home of the snapshot rule. Everything else links here.
+
+**Why.** Git shows what was approved. Only the live factory shows what is running. Someone can change the live factory without Git, for example with a script or in live mode. An export after each release gives you dated evidence of what was live, and a way to notice such changes.
+
+**When.** After the last Publish of a release batch. A small change on its own is a batch. If a later fix is published, export again. Until the export is checked, `TASK.md` says "snapshot is behind live", and the release is not done.
+
+**How (ADF).**
+
+1. In ADF Studio, switch from the Git branch to **live mode** (top left). In Git mode the export comes from the branch you are on, not from what is running.
+2. **Manage → ARM template → Export ARM template.** The browser downloads a zip.
+3. Unzip it into a new folder, `adf_snapshots/<YYYY-MM-DD>/`. Never overwrite an older one.
+4. Check the factory name, the object counts, and that every child pipeline the parent calls is there.
+5. Compare by resource type and name, then by content. Your agent can do this locally; it reports names, never connection details.
+   - **First snapshot:** compare with `ARMTemplateForFactory.json` on `adf_publish`. Explain each difference and record the ones you accept, such as a publish time or an object that exists only in live.
+   - **Later snapshots:** compare with the previous snapshot. Only the objects in this release should have changed.
+6. Fill in the snapshot block of the release record ([template](../templates/records/release-acceptance.md), [example](../examples/demo-helpdesk/release-record-example.md)).
+
+An unexpected difference is a finding: someone or something changed the factory outside this process. Find out what before you publish again.
+
+**Where to keep it.** An export can contain encrypted credential text and internal resource names. Keep it out of `main` (the [ignore template](../templates/project/gitignore.txt) does this) and store it in a team location with restricted access. A copy on one laptop has no backup, and a successor cannot open it. Git holds only the record: date and location.
+
+**What it is not.**
+
+- Not a rollback. To go back, revert the pull request and Publish again; SQL and data need their own repair (§6).
+- Not the whole system. It has no secrets, run history or data, and none of the SQL procedures and views in the database. Record the commit of `sql/` next to it.
+- Not today's state. It is true for the moment you exported it.
+
+**Other tools.** The same habit applies to any tool: after each release, export the live definition, compare it with what you approved, and record the result.

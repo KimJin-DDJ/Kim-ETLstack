@@ -1,0 +1,23 @@
+# Kim-ETLstack | copy this file to the project root as .gitignore before the first commit.
+# It stops accidents only. A file that Git already tracks is not affected.
+
+# Live factory exports: can hold encrypted credential text and internal names (STUDIO_AND_RELEASE section 8)
+adf_snapshots/
+ARMTemplate*.json
+arm_template*.zip
+
+# Secrets and certificates
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+
+# Power BI caches (the .pbix holds the data; the PBIP folders are the source)
+*.pbix
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+
+# Query output or extracts that may hold personal data: save them here, never elsewhere
+local_data/

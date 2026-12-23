@@ -27,7 +27,7 @@ Slow view? Find the slow step first. Per-row attributes go onto the existing fac
 
 ## Step 4: Draft SQL
 
-Use `{{KIT_ROOT}}/templates/sql/` in order (`00_schemas` … `05_serve_views`). One file per object. Include grain and key comments at the top of each file, and a uniqueness check query.
+Use `{{KIT_ROOT}}/templates/sql/` in order (`00_schemas_and_roles` … `04_serve_views`). One file per object. Include grain and key comments at the top of each file, and a uniqueness check query.
 
 ## Step 5: Package for approval
 
