@@ -46,7 +46,11 @@ Write the same rule down for any other consumer (exports, Functions) the factory
 
 ## 7. Hard-coded values
 
-Don't hard-code periods, term labels or dates in SQL inside activities (including pre-copy deletes). Pass them as pipeline parameters from the trigger, or derive them from a calendar table, so next term's run doesn't silently load or delete the wrong window.
+Don't hard-code periods, period labels or dates in SQL inside activities (including pre-copy deletes). Pass them as pipeline parameters from the trigger, or derive them from a calendar table, so the next period's run doesn't silently load or delete the wrong window.
+
+Don't filter the extract on a hard-coded list of categories either. When the source adds a value, its rows are skipped and no run fails. Load every category and let the model map unknown codes to `UNKNOWN`, where people can see them.
+
+If rows were missed, fixing the filter is not enough: the daily window never goes back for them. Run the pipeline once with a window that starts at the oldest `updated_at` you missed. Split a large window into slices, and check in Monitor that no other run is active first.
 
 ## 8. Acceptance
 

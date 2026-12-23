@@ -32,4 +32,4 @@ Azure SQL Database serverless pauses when idle and is the cheapest serious optio
 
 ## Install the kit
 
-See the [README](../README.md#install). Then, in your project folder, run `/etl-start`.
+See the [README](../README.md#install-with-your-agent). Then, in your project folder, run `/etl-start`.

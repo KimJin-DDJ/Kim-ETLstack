@@ -44,12 +44,23 @@ Open an empty project folder and ask your agent to do the following.
 Use etl-start to plan a helpdesk dashboard using the sample CSVs. Explain how to reconcile the ticket counts at each stage. Work locally and ask me before making changes.
 ```
 
+To see the numbers for yourself, run [seed.sql](examples/demo-helpdesk/seed.sql) in an empty test database and [follow three tickets](examples/demo-helpdesk/README.md#follow-three-tickets-from-source-to-report) from source to report.
+
 | Stage | Where to look | What to check |
 | --- | --- | --- |
 | Land | [Staging tables](templates/sql/01_stg_tables.sql) | Preserve all 12 source rows and load metadata. |
 | Clean | [Cleaning procedures](templates/sql/02_clean_procs.sql) | Keep the latest update for each of the 11 tickets. |
 | Model | [Core model](templates/sql/03_core_model.sql) | Keep one fact per ticket and map unmatched categories to UNKNOWN. |
 | Serve | [Serving views](templates/sql/04_serve_views.sql) | Trace the report’s 7 resolved tickets to the timestamp rule. |
+
+## Find what you need
+
+| Question | Read |
+| --- | --- |
+| How does it all fit together? | [Architecture](ARCHITECTURE.md#the-whole-picture) |
+| How do I read a schema and describe a column? | [Example data dictionary](examples/demo-helpdesk/DATA_DICTIONARY.md#how-to-read-a-schema) and [template](templates/handover/DATA_DICTIONARY_TEMPLATE.md) |
+| What are the steps from a new source to a finished release? | [ADF pipeline guide](docs/05_build_pipeline.md#from-a-new-source-to-a-finished-release) |
+| What do I keep after each release? | [Snapshot rule](standards/STUDIO_AND_RELEASE.md#8-snapshot-after-release) and [example record](examples/demo-helpdesk/release-record-example.md) |
 
 ## Choose a skill
 
@@ -72,6 +83,6 @@ Start with the [architecture](ARCHITECTURE.md). Follow the guides in order or ju
 
 [Prerequisites](docs/00_prerequisites.md) · [GitHub](docs/01_github_repo.md) · [ADF and Git](docs/02_adf_setup_and_git.md) · [Sources](docs/03_connect_sources.md) · [Target database](docs/04_target_database.md) · [Pipeline](docs/05_build_pipeline.md) · [Power BI](docs/06_power_bi.md) · [Operations](docs/07_operate_and_handover.md)
 
-Review the [optional project instructions](CLAUDE.md.snippet) and adjust the kit path before adding them to your project. The standards guide agent behavior. Enforce access with your own permissions, keep personal data out of query output and require explicit approval for writes, publishing and refreshes. Validate templates in your environment before production use.
+Review the [optional project instructions](CLAUDE.md.snippet) and adjust the kit path before adding them to your project. The standards guide agent behavior. Enforce access with your own permissions, keep personal data out of query output and require explicit approval for writes, publishing and refreshes. Validate templates in your environment before production use: the SQL has been syntax-checked but not yet run on a database engine, and the ADF templates have not yet been imported into a live factory.
 
 [MIT License](LICENSE)

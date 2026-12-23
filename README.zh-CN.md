@@ -44,12 +44,23 @@ bash "$HOME/Kim-ETLstack/setup.sh" --skills-dir "$HOME/.agents/skills"
 使用 etl-start 和示例 CSV 规划一个工单看板，说明如何在每个阶段核对工单数量。只在本地工作，做改动前先问我。
 ```
 
+想亲自核对数字，可以在空的测试数据库里运行 [seed.sql](examples/demo-helpdesk/seed.sql)，再[跟着三张工单](examples/demo-helpdesk/README.md#follow-three-tickets-from-source-to-report)从源数据走到报表。
+
 | 阶段 | 查看代码 | 核对内容 |
 | --- | --- | --- |
 | Land · 落地 | [暂存表](templates/sql/01_stg_tables.sql) | 保留全部 12 条源记录和装载信息。 |
 | Clean · 清洗 | [清洗过程](templates/sql/02_clean_procs.sql) | 每张工单保留最新记录，得到 11 张工单。 |
 | Model · 建模 | [核心模型](templates/sql/03_core_model.sql) | 每张工单对应一行事实记录，无法匹配的类别归入 UNKNOWN。 |
 | Serve · 报表供数 | [供数视图](templates/sql/04_serve_views.sql) | 从报表中的 7 张已解决工单追溯到解决时间判定规则。 |
+
+## 按问题查找
+
+| 问题 | 阅读（英文） |
+| --- | --- |
+| 整体架构是什么样？ | [架构说明](ARCHITECTURE.md#the-whole-picture) |
+| 怎么读 schema，怎么给每一列写说明？ | [数据字典示例](examples/demo-helpdesk/DATA_DICTIONARY.md#how-to-read-a-schema)和[模板](templates/handover/DATA_DICTIONARY_TEMPLATE.md) |
+| 从新数据源到发布完成，有哪些步骤？ | [ADF 管道指南](docs/05_build_pipeline.md#from-a-new-source-to-a-finished-release) |
+| 每次发布后要留下什么？ | [快照规则](standards/STUDIO_AND_RELEASE.md#8-snapshot-after-release)和[示例记录](examples/demo-helpdesk/release-record-example.md) |
 
 ## 按任务选择技能
 
@@ -72,6 +83,6 @@ bash "$HOME/Kim-ETLstack/setup.sh" --skills-dir "$HOME/.agents/skills"
 
 [准备工作](docs/00_prerequisites.md) · [GitHub](docs/01_github_repo.md) · [ADF 与 Git](docs/02_adf_setup_and_git.md) · [数据源](docs/03_connect_sources.md) · [目标数据库](docs/04_target_database.md) · [数据管道](docs/05_build_pipeline.md) · [Power BI](docs/06_power_bi.md) · [运维与交接](docs/07_operate_and_handover.md)
 
-如需加入[项目指令片段](CLAUDE.md.snippet)，请先核对内容并改成本地工具包路径。工程规范用于指导智能体，实际权限由你的环境控制。查询输出应排除个人信息，写入、发布和刷新前应分别取得明确授权。用于生产前，请在自己的环境中验证模板。
+如需加入[项目指令片段](CLAUDE.md.snippet)，请先核对内容并改成本地工具包路径。工程规范用于指导智能体，实际权限由你的环境控制。查询输出应排除个人信息，写入、发布和刷新前应分别取得明确授权。用于生产前，请在自己的环境中验证模板：SQL 只做过语法检查，还没有在数据库引擎上运行过；ADF 模板也还没有导入过真实的数据工厂。
 
 [MIT 许可证](LICENSE)

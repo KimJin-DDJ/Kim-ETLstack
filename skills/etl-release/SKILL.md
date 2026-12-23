@@ -40,3 +40,4 @@ Start at the failed activity. Capture only status, error category and safe metad
 ## Done means
 
 - `records/releases/<date>_<change>.md` (from `templates/records/release-acceptance.md`) holds each gate, who approved it, when, and the evidence level reached.
+- After the last Publish of a batch: the live factory is exported, compared and recorded as in `{{KIT_ROOT}}/standards/STUDIO_AND_RELEASE.md` §8. Until then, say "snapshot is behind live", not "done".
